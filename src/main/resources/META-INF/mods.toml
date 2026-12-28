@@ -1,0 +1,14 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+[[mods]]
+modId="sheeptrio"
+version="1.0"
+displayName="Sheep Trio"
+description="Трёхголовая овца-помощник"
+[[dependencies.sheeptrio]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
