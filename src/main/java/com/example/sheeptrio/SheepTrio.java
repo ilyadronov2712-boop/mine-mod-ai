@@ -3,6 +3,12 @@ package com.example.sheeptrio;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -57,6 +63,25 @@ public class SheepTrio extends TamableAnimal {
         });
     }
 
+    private final SimpleContainer inventory = new SimpleContainer(27);
+
+    // от себя: учёный лечит хозяина, когда тому плохо
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (!level().isClientSide && tickCount % 100 == 0 && getOwner() instanceof Player owner
+                && owner.getHealth() < 8 && distanceToSqr(owner) < 100) {
+            owner.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
+            think(owner, "Ты ранен, лечу тебя!");
+        }
+    }
+
+    @Override
+    protected void dropEquipment() {
+        super.dropEquipment();
+        inventory.removeAllItems().forEach(this::spawnAtLocation);
+    }
+
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
@@ -65,7 +90,8 @@ public class SheepTrio extends TamableAnimal {
                 tame(player);
                 say(player, "Собеседник", "Привет! Теперь мы команда. Напиши в чат «помощь».");
             } else if (isOwnedBy(player)) {
-                say(player, "Собеседник", "Я тут! Напиши «помощь», если забыл команды.");
+                player.openMenu(new SimpleMenuProvider(
+                        (id, playerInventory, p) -> ChestMenu.threeRows(id, playerInventory, inventory), getDisplayName()));
             }
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
@@ -113,11 +139,13 @@ public class SheepTrio extends TamableAnimal {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Guard", guard);
+        tag.put("Inventory", inventory.createTag());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        inventory.fromTag(tag.getList("Inventory", Tag.TAG_COMPOUND));
         if (tag.contains("Guard")) guard = tag.getBoolean("Guard");
     }
 
@@ -163,7 +191,7 @@ public class SheepTrio extends TamableAnimal {
                 time = 0;
                 if (target == null) {
                     sheep.mineLeft = 0;
-                    if (sheep.getOwner() instanceof Player p) say(p, "Эллей", "Рядом таких блоков больше нет.");
+                    if (sheep.getOwner() instanceof Player p) say(p, "Собеседник", "Рядом таких блоков больше нет.");
                     return;
                 }
             }
@@ -173,13 +201,13 @@ public class SheepTrio extends TamableAnimal {
                 sheep.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 1.1);
                 if (time > 200) {
                     sheep.mineLeft = 0;
-                    if (sheep.getOwner() instanceof Player p) say(p, "Эллей", "Не могу туда добраться.");
+                    if (sheep.getOwner() instanceof Player p) say(p, "Собеседник", "Не могу туда добраться.");
                 }
             } else if (time >= 20) {
                 level.destroyBlock(target, true, sheep);
                 sheep.mineLeft--;
                 target = null;
-                if (sheep.mineLeft == 0 && sheep.getOwner() instanceof Player p) say(p, "Эллей", "Готово!");
+                if (sheep.mineLeft == 0 && sheep.getOwner() instanceof Player p) say(p, "Собеседник", "Готово!");
             }
         }
 

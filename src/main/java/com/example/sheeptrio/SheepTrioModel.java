@@ -6,6 +6,7 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 
+/** Двухголовая овца с разметкой обычной овцы Minecraft. */
 public class SheepTrioModel extends HierarchicalModel<SheepTrio> {
     private final ModelPart root;
 
@@ -13,23 +14,30 @@ public class SheepTrioModel extends HierarchicalModel<SheepTrio> {
         this.root = root;
     }
 
-    public static LayerDefinition create() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition r = mesh.getRoot();
-        r.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-4, -4, -7, 8, 8, 14), PartPose.offset(0, 12, 0));
-        head(r, "talker", 0, 24, 0, 5);
-        head(r, "scientist", 24, 24, -6, 9);
-        head(r, "allay", 0, 36, 6, 9);
-        float[][] legs = {{-3, -5}, {3, -5}, {-3, 5}, {3, 5}};
-        for (int i = 0; i < 4; i++) {
-            r.addOrReplaceChild("leg" + i, CubeListBuilder.create().texOffs(24, 36).addBox(-2, 0, -2, 4, 8, 4),
-                    PartPose.offset(legs[i][0], 16, legs[i][1]));
-        }
-        return LayerDefinition.create(mesh, 64, 64);
+    public static LayerDefinition createSkin() {
+        return create(false);
     }
 
-    private static void head(PartDefinition r, String name, int u, int v, float x, float y) {
-        r.addOrReplaceChild(name, CubeListBuilder.create().texOffs(u, v).addBox(-3, -3, -5, 6, 6, 6), PartPose.offset(x, y, -8));
+    public static LayerDefinition createWool() {
+        return create(true);
+    }
+
+    private static LayerDefinition create(boolean wool) {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition r = mesh.getRoot();
+        CubeListBuilder head = wool
+                ? CubeListBuilder.create().texOffs(0, 0).addBox(-3, -4, -4, 6, 6, 6, new CubeDeformation(0.6F))
+                : CubeListBuilder.create().texOffs(0, 0).addBox(-3, -4, -6, 6, 6, 8);
+        r.addOrReplaceChild("talker", head, PartPose.offset(-4.5F, 6, -8));
+        r.addOrReplaceChild("scientist", head, PartPose.offset(4.5F, 6, -8));
+        r.addOrReplaceChild("body", CubeListBuilder.create().texOffs(28, 8)
+                        .addBox(-4, -10, -7, 8, 16, 6, new CubeDeformation(wool ? 1.75F : 0)),
+                PartPose.offsetAndRotation(0, 5, 2, Mth.HALF_PI, 0, 0));
+        CubeListBuilder leg = CubeListBuilder.create().texOffs(0, 16)
+                .addBox(-2, 0, -2, 4, wool ? 6 : 12, 4, new CubeDeformation(wool ? 0.5F : 0));
+        float[][] legs = {{-3, -5}, {3, -5}, {-3, 7}, {3, 7}};
+        for (int i = 0; i < 4; i++) r.addOrReplaceChild("leg" + i, leg, PartPose.offset(legs[i][0], 12, legs[i][1]));
+        return LayerDefinition.create(mesh, 64, 32);
     }
 
     @Override
@@ -42,8 +50,9 @@ public class SheepTrioModel extends HierarchicalModel<SheepTrio> {
         ModelPart talker = root.getChild("talker");
         talker.yRot = yaw * Mth.DEG_TO_RAD;
         talker.xRot = pitch * Mth.DEG_TO_RAD;
-        root.getChild("scientist").zRot = Mth.sin(age * 0.05F) * 0.2F;
-        root.getChild("allay").y = 9 + Mth.sin(age * 0.2F);
+        ModelPart scientist = root.getChild("scientist");
+        scientist.zRot = Mth.sin(age * 0.05F) * 0.2F;
+        scientist.xRot = Mth.sin(age * 0.03F) * 0.15F;
         for (int i = 0; i < 4; i++) {
             float phase = (i == 0 || i == 3) ? 0 : Mth.PI;
             root.getChild("leg" + i).xRot = Mth.cos(swing * 0.66F + phase) * 1.4F * amount;

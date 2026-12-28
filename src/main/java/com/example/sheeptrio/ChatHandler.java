@@ -19,10 +19,11 @@ public class ChatHandler {
         String text = event.getRawText().toLowerCase(Locale.ROOT);
         if (text.matches("(?s)^(эллей|элей|эллай|аллей|алей|олей).*")) {
             AllayHelper allay = player.serverLevel()
-                    .getEntitiesOfClass(AllayHelper.class, player.getBoundingBox().inflate(48), x -> x.isOwnedBy(player))
+                    .getEntitiesOfClass(AllayHelper.class, player.getBoundingBox().inflate(128), x -> x.isOwnedBy(player))
                     .stream().min(Comparator.comparingDouble(x -> x.distanceToSqr(player))).orElse(null);
             if (allay != null) player.server.execute(() -> {
-                if (Brain.enabled()) Brain.ask(player, null, allay, text);
+                // срочные команды выполняются сразу, без Claude
+                if (Brain.enabled() && !text.matches("(?s).*(стой|стоп|прекрати|хватит|отмена|вернись).*")) Brain.ask(player, null, allay, text);
                 else allay.command(player, text);
             });
             return;
@@ -43,7 +44,7 @@ public class ChatHandler {
         } else if (text.contains("привет")) {
             SheepTrio.say(player, "Собеседник", "Бе-е-е! Привет, " + player.getName().getString() + "!");
         } else if (text.contains("как дела")) {
-            SheepTrio.say(player, "Собеседник", "Отлично! Три головы, а спорим только из-за травы.");
+            SheepTrio.say(player, "Собеседник", "Отлично! Две головы, а спорим только из-за травы.");
         } else if (text.contains("за мной")) {
             sheep.follow();
             SheepTrio.say(player, "Собеседник", "Иду!");
@@ -66,11 +67,11 @@ public class ChatHandler {
             sheep.mine(state.getBlock());
         } else if (text.contains("не бей")) {
             sheep.setGuard(false);
-            SheepTrio.say(player, "Эллей", "Ладно, первым не нападаю.");
+            SheepTrio.say(player, "Собеседник", "Ладно, первым не нападаю.");
         } else if (text.contains("защищай")) {
             sheep.follow();
             sheep.setGuard(true);
-            SheepTrio.say(player, "Эллей", "Охраняю!");
+            SheepTrio.say(player, "Собеседник", "Охраняю!");
         } else if (text.contains("что видишь") || text.contains("думай")) {
             sheep.think(player, sheep.report());
         }

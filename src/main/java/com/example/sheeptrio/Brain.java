@@ -4,11 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.fml.loading.FMLPaths;
 
 import java.io.IOException;
@@ -31,10 +27,14 @@ public class Brain {
     private static final String SYSTEM = """
             Ты помощник в игре Minecraft. Если обращаются к «эллей», ты весёлый летающий эллей.
             Если обращаются к «овца», ты трёхголовая овца-собеседник и учёный.
-            Отвечай ТОЛЬКО одним JSON без пояснений: {"say":"короткий ответ по-русски","command":"...","block":"..."}
-            command для эллея: дом, стена, башня, добывай, бей, не бей, за мной, стой или пустая строка.
+            Отвечай ТОЛЬКО одним JSON без пояснений: {"say":"короткий ответ по-русски","command":"..."}
+            command для эллея: одна из строк (или пустая):
+            построй дом 15 на 20 высота 8 из кирпича (любые размеры; материал: дуб, ель, берёза, вишня, булыжник, кирпич, кварц, бетон по цвету, стекло и т.д. или minecraft:id) |
+            стена 30 5 из камня | башня 5 40 из булыжника |
+            добудь 500 дерева и 100 железа (любое число; «добудь всё дерево» без лимита; любой блок как minecraft:id) |
+            сломай | убей 3 паука (паук, зомби, крипер, скелет, корова, овца, свинья, курица) |
+            бей | не бей | собери | сундук | сложи | сними | за мной | вернись | стой | прекрати.
             command для овцы: за мной, стой, защищай, не бей или пустая строка.
-            block нужен только для команды добывай: id блока, например minecraft:oak_log.
             Не обещай того, чего нет в списке команд. Фраза могла быть надиктована голосом с ошибками.
             """;
 
@@ -126,10 +126,7 @@ public class Brain {
             String command = field(json, "command");
             if (command.isEmpty()) return;
             if (allay != null && allay.isAlive()) {
-                ResourceLocation id = ResourceLocation.tryParse(field(json, "block"));
-                Block block = id == null ? Blocks.AIR : BuiltInRegistries.BLOCK.get(id);
-                if (command.equals("добывай") && block != Blocks.AIR) allay.mineNamed(player, block);
-                else allay.command(player, command);
+                allay.command(player, command);
             } else if (sheep != null && sheep.isAlive()) {
                 if (command.equals("за мной")) sheep.follow();
                 else if (command.equals("стой")) sheep.stay();

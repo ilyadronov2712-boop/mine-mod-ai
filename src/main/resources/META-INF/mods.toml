@@ -5,7 +5,7 @@ license="MIT"
 modId="sheeptrio"
 version="1.0"
 displayName="Sheep Trio"
-description="Трёхголовая овца-помощник"
+description="Двухголовая овца и эллей-помощник"
 [[dependencies.sheeptrio]]
 modId="minecraft"
 mandatory=true
