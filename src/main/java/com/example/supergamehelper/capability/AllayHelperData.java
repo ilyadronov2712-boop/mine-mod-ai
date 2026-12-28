@@ -24,6 +24,17 @@ public class AllayHelperData implements IAllayHelperData {
     private BuildArea buildArea;
     private ChatTask chatTask;
     private boolean dirty;
+    private java.util.UUID owner;
+
+    @Override @Nullable public java.util.UUID getOwner() { return owner; }
+
+    @Override
+    public void setOwner(@Nullable java.util.UUID newOwner) {
+        if (!Objects.equals(owner, newOwner)) {
+            owner = newOwner;
+            dirty = true;
+        }
+    }
 
     @Override public IItemHandlerModifiable getBackpack() { return backpack; }
     @Override public WorkMode getWorkMode() { return workMode; }
@@ -125,6 +136,7 @@ public class AllayHelperData implements IAllayHelperData {
     @Override
     public CompoundTag writeSyncTag() {
         CompoundTag tag = new CompoundTag();
+        if (owner != null) tag.putUUID("Owner", owner);
         tag.putString("WorkMode", workMode.name());
         tag.putString("FilterMode", filterMode.name());
         tag.putBoolean("AllowBreaking", blockBreakingAllowed);
@@ -144,6 +156,7 @@ public class AllayHelperData implements IAllayHelperData {
     /** Полностью заменяет настройки: отсутствующий ключ означает "не задано". */
     @Override
     public void readSyncTag(CompoundTag tag) {
+        owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         workMode = WorkMode.byName(tag.getString("WorkMode"));
         filterMode = FilterMode.byName(tag.getString("FilterMode"));
         blockBreakingAllowed = tag.getBoolean("AllowBreaking");

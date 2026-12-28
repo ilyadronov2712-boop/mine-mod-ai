@@ -1,0 +1,16 @@
+{
+  "gui.supergamehelper.mode_vanilla": "Vanilla",
+  "gui.supergamehelper.mode_follow": "Follow",
+  "gui.supergamehelper.mode_stay": "Stay",
+  "gui.supergamehelper.mode_collect": "Collect",
+  "gui.supergamehelper.mode_deposit": "Deposit",
+  "gui.supergamehelper.mode_clear": "Clear",
+  "gui.supergamehelper.mode_build": "Build",
+  "gui.supergamehelper.breaking_on": "Break: on",
+  "gui.supergamehelper.breaking_off": "Break: off",
+  "gui.supergamehelper.filter_whitelist": "Whitelist",
+  "gui.supergamehelper.filter_blacklist": "Blacklist",
+  "gui.supergamehelper.filter": "Filter",
+  "gui.supergamehelper.backpack": "Backpack",
+  "message.supergamehelper.not_owner": "This Allay is not yours"
+}

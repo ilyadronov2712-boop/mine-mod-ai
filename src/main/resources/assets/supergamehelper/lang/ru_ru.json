@@ -1,0 +1,16 @@
+{
+  "gui.supergamehelper.mode_vanilla": "Обычный",
+  "gui.supergamehelper.mode_follow": "За мной",
+  "gui.supergamehelper.mode_stay": "Стоять",
+  "gui.supergamehelper.mode_collect": "Сбор",
+  "gui.supergamehelper.mode_deposit": "Выгрузка",
+  "gui.supergamehelper.mode_clear": "Расчистка",
+  "gui.supergamehelper.mode_build": "Стройка",
+  "gui.supergamehelper.breaking_on": "Ломать: да",
+  "gui.supergamehelper.breaking_off": "Ломать: нет",
+  "gui.supergamehelper.filter_whitelist": "Белый",
+  "gui.supergamehelper.filter_blacklist": "Чёрный",
+  "gui.supergamehelper.filter": "Фильтр",
+  "gui.supergamehelper.backpack": "Рюкзак",
+  "message.supergamehelper.not_owner": "Это чужой Эллей"
+}

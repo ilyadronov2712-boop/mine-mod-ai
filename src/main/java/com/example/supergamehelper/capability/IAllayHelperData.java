@@ -14,6 +14,9 @@ public interface IAllayHelperData extends INBTSerializable<CompoundTag> {
 
     IItemHandlerModifiable getBackpack();
 
+    @Nullable java.util.UUID getOwner();
+    void setOwner(@Nullable java.util.UUID owner);
+
     WorkMode getWorkMode();
     void setWorkMode(WorkMode mode);
 
