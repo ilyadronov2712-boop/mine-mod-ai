@@ -42,6 +42,7 @@ public final class AllayCapabilityEvents {
     public static void tick(LivingEvent.LivingTickEvent event) {
         if (event.getEntity() instanceof Allay allay && !allay.level().isClientSide) {
             AllayHelperCapability.get(allay).ifPresent(data -> {
+                com.example.supergamehelper.ai.AllayController.tick(allay, data);
                 if (data.consumeDirty()) ModNetwork.syncToTracking(allay, data);
             });
         }

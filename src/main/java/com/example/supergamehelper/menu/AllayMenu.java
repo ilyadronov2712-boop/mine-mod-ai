@@ -137,8 +137,11 @@ public class AllayMenu extends AbstractContainerMenu {
     public boolean clickMenuButton(Player player, int button) {
         if (data == null || !stillValid(player)) return false;
         switch (button) {
-            case BUTTON_MODE -> data.setWorkMode(
-                    WorkMode.values()[(data.getWorkMode().ordinal() + 1) % WorkMode.values().length]);
+            case BUTTON_MODE -> {
+                data.setChatTask(null);
+                data.setBuildArea(null);
+                data.setWorkMode(WorkMode.values()[(data.getWorkMode().ordinal() + 1) % WorkMode.values().length]);
+            }
             case BUTTON_BREAKING -> data.setBlockBreakingAllowed(!data.isBlockBreakingAllowed());
             case BUTTON_FILTER -> data.setFilterMode(
                     data.getFilterMode() == FilterMode.WHITELIST ? FilterMode.BLACKLIST : FilterMode.WHITELIST);
